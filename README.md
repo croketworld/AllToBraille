@@ -64,7 +64,12 @@ No lee DOC, XLS ni PPT antiguos, documentos de Google ni PDF escaneados sin text
 
 ### Instalación
 
-Todavía no hay descargas: se compila desde el código. Necesitas el [SDK de .NET 11](https://dotnet.microsoft.com/download) y Git.
+Descarga la versión para tu sistema desde [Releases](https://github.com/croketworld/AllToBraille/releases). No necesita instalación ni tener .NET.
+
+- **Windows x64:** descomprime el `.zip` y abre `AllToBraille.WinForms.exe`, la ventana, o usa `AllToBraille.exe` en la consola. No está firmado, así que Windows puede mostrar un aviso la primera vez.
+- **Linux x64:** `tar -xzf AllToBraille-0.0.1-linux-x64.tar.gz` y ejecuta `./AllToBraille` en la carpeta que se crea.
+
+También puedes compilarlo desde el código, con el [SDK de .NET 11](https://dotnet.microsoft.com/download) y Git.
 
 ```bash
 git clone https://github.com/croketworld/AllToBraille.git
@@ -74,7 +79,7 @@ cd ..
 dotnet tool install --global CroketWorld.AllToBraille --add-source AllToBraille/artifacts
 ```
 
-Con eso ya funciona `alltobraille` en la terminal. Para abrir la ventana, en Windows:
+Con eso funciona `alltobraille` en la terminal, desde cualquier carpeta. Para abrir la ventana, en Windows:
 
 ```bash
 dotnet run --project AllToBraille/AllToBraille.WinForms --configuration Release
@@ -235,7 +240,12 @@ It does not read old DOC, XLS or PPT files, Google documents or scanned PDFs wit
 
 ### Installation
 
-There are no downloads yet: you build it from the code. You need the [.NET 11 SDK](https://dotnet.microsoft.com/download) and Git.
+Download the version for your system from [Releases](https://github.com/croketworld/AllToBraille/releases). It needs no installation and no .NET.
+
+- **Windows x64:** extract the `.zip` and open `AllToBraille.WinForms.exe`, the window, or use `AllToBraille.exe` in the console. It is not signed, so Windows may show a warning the first time.
+- **Linux x64:** `tar -xzf AllToBraille-0.0.1-linux-x64.tar.gz` and run `./AllToBraille` in the new folder.
+
+You can also build it from the code, with the [.NET 11 SDK](https://dotnet.microsoft.com/download) and Git.
 
 ```bash
 git clone https://github.com/croketworld/AllToBraille.git
