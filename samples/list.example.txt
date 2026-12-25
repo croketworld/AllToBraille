@@ -1,0 +1,3 @@
+./documents/sample.txt
+./documents/sample.docx
+

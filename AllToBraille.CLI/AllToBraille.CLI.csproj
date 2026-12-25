@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>AllToBraille</AssemblyName>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>alltobraille</ToolCommandName>
+    <PackageId>CroketWorld.AllToBraille</PackageId>
+    <Description>Converts documents to Spanish and English Braille.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="README.en-GB.md" />
+    <None Remove="README.es-ES.md" />
+    <None Include="..\README.md;..\LICENSE;..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AllToBraille.Core/AllToBraille.Core.csproj" />
+    <InternalsVisibleTo Include="AllToBraille.Tests" />
+  </ItemGroup>
+</Project>

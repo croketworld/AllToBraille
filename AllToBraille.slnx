@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AllToBraille.CLI/AllToBraille.CLI.csproj" />
+  <Project Path="AllToBraille.Core/AllToBraille.Core.csproj" />
+  <Project Path="AllToBraille.WinForms/AllToBraille.WinForms.csproj" />
+  <Project Path="AllToBraille.Tests/AllToBraille.Tests.csproj" />
+  <Project Path="AllToBraille.WinForms.Tests/AllToBraille.WinForms.Tests.csproj" />
+</Solution>

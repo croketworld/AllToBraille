@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="README.en-GB.md" />
+    <None Remove="README.es-ES.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AllToBraille.Core\AllToBraille.Core.csproj" />
+    <InternalsVisibleTo Include="AllToBraille.WinForms.Tests" />
+  </ItemGroup>
+</Project>

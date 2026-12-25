@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>0.0.1</Version>
+    <Authors>CroketWorld</Authors>
+    <Company>CroketWorld</Company>
+    <Product>AllToBraille</Product>
+    <Copyright>Copyright (c) 2026 CroketWorld</Copyright>
+    <SatelliteResourceLanguages>es;en-GB</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>
