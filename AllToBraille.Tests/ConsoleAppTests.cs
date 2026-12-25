@@ -49,7 +49,7 @@ public sealed class ConsoleAppTests : TestFolder
     public async Task TheInformationOptionsWork()
     {
         Assert.Contains("OPCIONES", (await RunAsync("", "--help")).Output, StringComparison.Ordinal);
-        Assert.Contains("0.0.1", (await RunAsync("", "--version")).Output, StringComparison.Ordinal);
+        Assert.Contains(typeof(ConsoleApp).Assembly.GetName().Version!.ToString(3), (await RunAsync("", "--version")).Output, StringComparison.Ordinal);
         Assert.Contains(".docx", (await RunAsync("", "--formats")).Output, StringComparison.OrdinalIgnoreCase);
         await RunAsync("", "--support");
         Assert.Equal([ConsoleApp.SupportUrl], _pages);
