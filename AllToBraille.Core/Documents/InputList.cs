@@ -72,11 +72,11 @@ public static class InputList
     private static bool IsJson(string path) => Path.GetExtension(path).Equals(".json", StringComparison.OrdinalIgnoreCase);
 
     private static string[] ReadLines(string path) =>
-        [.. File.ReadLines(path).Select(static line => line.Trim().Trim('"')).Where(static line => line.Length > 0)];
+        [.. DocumentReader.Decode(File.ReadAllBytes(path)).ReplaceLineEndings("\n").Split('\n').Select(static line => line.Trim().Trim('"')).Where(static line => line.Length > 0)];
 
     private static (IReadOnlyList<string> Paths, bool IsDeclared)? ReadJson(string path)
     {
-        using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+        using var document = JsonDocument.Parse(DocumentReader.Decode(File.ReadAllBytes(path)));
         var root = document.RootElement;
         if (root.ValueKind == JsonValueKind.Array)
             return ReadStrings(root) is { } items ? (items, false) : null;

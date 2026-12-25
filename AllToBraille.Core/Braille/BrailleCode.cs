@@ -96,8 +96,9 @@ internal abstract class BrailleCode(string source, BrailleWriter writer)
     {
         if (PlainLetters.TryGetValue(lower, out var plain))
             return plain;
-        var letter = lower.ToString().Normalize(NormalizationForm.FormD)[0];
-        return Letters.ContainsKey(letter) ? letter.ToString() : null;
+        if (LatinAccents.TrySeparate(lower, out var letter, out _))
+            return WithoutAccents(letter);
+        return Letters.ContainsKey(lower) ? lower.ToString() : null;
     }
 
     /// <summary>Gives the cells of a letter without a sign of its own, and reports it.</summary>

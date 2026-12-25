@@ -17,6 +17,8 @@
 
 Un archivo de texto con otra extensión también se puede convertir si lo indicas por su nombre. En una carpeta solo se buscan los formatos de la tabla.
 
+Los textos pueden estar en UTF-8, con marca o sin ella, en UTF-16 con marca o en Windows-1252.
+
 ## No se pueden leer
 
 - DOC, XLS y PPT, los formatos antiguos de Office. Guárdalos como DOCX, XLSX o PPTX.

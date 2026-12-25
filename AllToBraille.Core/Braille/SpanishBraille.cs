@@ -7,6 +7,7 @@ namespace AllToBraille.Core.Braille;
 internal sealed partial class SpanishBraille(string source, BrailleWriter writer) : BrailleCode(source, writer)
 {
     private const int ShortestLongRomanNumber = 4;
+    private const int LongestQuote = 2000;
 
     private static readonly string CapitalSign = BrailleWriter.Dots("46");
     private static readonly string LetterSign = BrailleWriter.Dots("5");
@@ -57,6 +58,14 @@ internal sealed partial class SpanishBraille(string source, BrailleWriter writer
             foreach (var letter in acronym.Value.Where(IsLetter))
                 Writer.Add(CapitalSign + Letter(letter));
             Position += acronym.Length;
+            return true;
+        }
+
+        // Hours and years have a short form of their own (chapter 12).
+        if (Current is 'a' or 'p' or 'd' && !IsLetter(At(Position - 1)) && HourOrEra().Match(Source, Position) is { Success: true } mark)
+        {
+            Writer.Add(Letter(Current) + (mark.Groups[1].Success ? Signs['.'] + Letter('m') + Signs['.'] : CapitalSign + Letter('c')));
+            Position += mark.Length;
             return true;
         }
 
@@ -144,6 +153,8 @@ internal sealed partial class SpanishBraille(string source, BrailleWriter writer
                 return Write(MinuteSign);
             case '"' or '”' when IsAfterDegrees('\'', '’', '′'):
                 return Write(MinuteSign + MinuteSign);
+            case '"' or '”' when char.IsAsciiDigit(previous) && !IsInsideQuotes():
+                return Write(MinuteSign + MinuteSign);
             case '\'' or '’':
                 return Write(IsApostrophe(previous, next) ? Apostrophe : InnerQuote);
             case '-' or '‐' when char.IsLetterOrDigit(previous) && char.IsLetterOrDigit(next):
@@ -155,11 +166,14 @@ internal sealed partial class SpanishBraille(string source, BrailleWriter writer
         }
     }
 
-    [GeneratedRegex(@"(?:https?://|www\.)[^\s<>""«»“”]*[^\s<>""«»“”.,;:!?)\]'’…]|[\w.+-]*\w@\w[\w-]*(?:\.[\w-]*\w)+|(?<![\w&#])#\w+", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?:https?://|www\.)[^\s<>""«»“”]*[^\s<>""«»“”.,;:!?)\]'’…]|[\w.+-]*\w@\w[\w-]*(?:\.[\w-]*\w)+|(?<![\w&#])#\w+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Addresses();
 
     [GeneratedRegex(@"\G(?:\p{Lu}\.){3,}(?!\p{L})")]
     private static partial Regex AcronymWithStops();
+
+    [GeneratedRegex(@"\G(?:[ap]\.[ \u00A0\u202F]?(m)\.|[ad]\.[ \u00A0\u202F]?C\.)(?!\p{L})")]
+    private static partial Regex HourOrEra();
 
     [GeneratedRegex(@"\G([0-9]+)\.?(?:([ºª])(?!\s?[CF]\b)|(er)(?!\p{L}))")]
     private static partial Regex Ordinal();
@@ -331,6 +345,30 @@ internal sealed partial class SpanishBraille(string source, BrailleWriter writer
             index--;
         return marks.Contains(At(index)) && char.IsAsciiDigit(At(index - 1));
     }
+
+    // Tells the inches of 7" from the end of "tengo 7". It looks back in the same paragraph.
+    private bool IsInsideQuotes()
+    {
+        var start = Position;
+        while (start > 0 && Position - start < LongestQuote && !(IsLineEnd(At(start - 1)) && IsLineEnd(At(start - (At(start - 1) == '\n' && At(start - 2) == '\r' ? 3 : 2)))))
+            start--;
+
+        var isInside = false;
+        for (; start < Position; start++)
+        {
+            isInside = At(start) switch
+            {
+                '“' => true,
+                '”' => false,
+                '"' => !isInside && !char.IsAsciiDigit(At(start - 1)),
+                _ => isInside
+            };
+        }
+
+        return isInside;
+    }
+
+    private static bool IsLineEnd(char value) => value is '\n' or '\r' or '\f';
 
     private bool Write(string cells)
     {
