@@ -9,6 +9,9 @@ namespace AllToBraille.Core.Documents;
 /// <summary>Reads the text of a document in any of the supported formats.</summary>
 public sealed class DocumentReader
 {
+    // It also counts what is inside a compressed document, which is much larger than its file.
+    private const long SmallestLimit = 256L * 1024 * 1024;
+
     private static readonly FormatIdentifier PlainText = new("txt");
     private static readonly FormatRegistry Registry = FormatCatalog.CreateDefaultRegistry();
     private static readonly Encoding Strict = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
@@ -63,7 +66,7 @@ public sealed class DocumentReader
         using var stream = new MemoryStream(bytes, writable: false);
         using var input = new FormatInput(stream, Path.GetFileName(path));
         // The address of a link would interrupt the reading.
-        var options = new ConversionOptions { IncludeLinkTargets = false, DefaultEncoding = Guess(bytes), MaxInputBytes = Math.Max(1, bytes.LongLength) };
+        var options = new ConversionOptions { IncludeLinkTargets = false, DefaultEncoding = Guess(bytes), MaxInputBytes = Math.Max(SmallestLimit, bytes.LongLength) };
         var result = await _engine.ConvertAsync(input, PlainText, options, cancellationToken: cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (result.Succeeded)
@@ -74,11 +77,17 @@ public sealed class DocumentReader
 
     private static string ReadPlainText(byte[] bytes)
     {
-        using var reader = new StreamReader(new MemoryStream(bytes, writable: false), Guess(bytes), detectEncodingFromByteOrderMarks: true);
-        var text = reader.ReadToEnd();
+        var text = Decode(bytes);
         return text.Contains('\0', StringComparison.Ordinal)
             ? throw new InvalidDataException(Local.T("Este formato no se admite.", "This format is not supported."))
             : text;
+    }
+
+    /// <summary>Reads a text by its byte order mark or, without one, as UTF-8 or Windows-1252.</summary>
+    internal static string Decode(byte[] bytes)
+    {
+        using var reader = new StreamReader(new MemoryStream(bytes, writable: false), Guess(bytes), detectEncodingFromByteOrderMarks: true);
+        return reader.ReadToEnd();
     }
 
     private static Encoding Guess(byte[] bytes)

@@ -236,13 +236,10 @@ internal sealed partial class EnglishBraille(string source, BrailleWriter writer
         _ => null
     };
 
-    private static string? Accented(char lower)
-    {
-        var parts = lower.ToString().Normalize(NormalizationForm.FormD);
-        return parts.Length == 2 && PlainLetter(parts[0]) is { } letter && Accents.TryGetValue(parts[1], out var accent)
+    private static string? Accented(char lower) =>
+        LatinAccents.TrySeparate(lower, out var plain, out var mark) && PlainLetter(plain) is { } letter && Accents.TryGetValue(mark, out var accent)
             ? accent + letter
             : null;
-    }
 
     private bool Write(string cells)
     {

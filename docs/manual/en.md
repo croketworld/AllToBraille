@@ -12,7 +12,14 @@ AllToBraille converts documents to Spanish and English Braille. It creates `.brf
 
 # Install
 
-You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and [Git](https://git-scm.com/downloads). Open a console and type:
+Download the version for your system from [Releases](https://github.com/croketworld/AllToBraille/releases). It needs no installation and no .NET.
+
+- **Windows x64:** extract the `.zip` and open `AllToBraille.WinForms.exe`, the window, or use `AllToBraille.exe` in the console. It is not signed, so Windows may show a warning the first time.
+- **Linux x64:** `tar -xzf AllToBraille-0.0.1-linux-x64.tar.gz` and run `./AllToBraille` in the new folder.
+
+The examples in this guide use `alltobraille`; with the download, type `AllToBraille.exe` on Windows or `./AllToBraille` on Linux.
+
+To build it from the code, you need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and [Git](https://git-scm.com/downloads). Open a console and type:
 
 ```
 git clone https://github.com/croketworld/AllToBraille.git

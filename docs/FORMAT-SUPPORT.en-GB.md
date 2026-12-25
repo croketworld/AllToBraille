@@ -17,6 +17,8 @@
 
 A text file with another extension can also be converted if you give its name. In a folder, only the formats in the table are searched for.
 
+Texts can be in UTF-8, with or without a mark, in UTF-16 with a mark or in Windows-1252.
+
 ## Not readable
 
 - DOC, XLS and PPT, the old Office formats. Save them as DOCX, XLSX or PPTX.

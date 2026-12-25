@@ -12,7 +12,14 @@ AllToBraille convierte documentos a braille en español y en inglés. Crea archi
 
 # Instalar
 
-Necesitas el [SDK de .NET 11](https://dotnet.microsoft.com/download/dotnet/11.0) y [Git](https://git-scm.com/downloads). Abre una consola y escribe:
+Descarga la versión para tu sistema desde [Releases](https://github.com/croketworld/AllToBraille/releases). No necesita instalación ni tener .NET.
+
+- **Windows x64:** descomprime el `.zip` y abre `AllToBraille.WinForms.exe`, la ventana, o usa `AllToBraille.exe` en la consola. No está firmado, así que Windows puede mostrar un aviso la primera vez.
+- **Linux x64:** `tar -xzf AllToBraille-0.0.1-linux-x64.tar.gz` y ejecuta `./AllToBraille` en la carpeta que se crea.
+
+Los ejemplos de este manual usan `alltobraille`; con la descarga, escribe `AllToBraille.exe` en Windows o `./AllToBraille` en Linux.
+
+Para compilarlo desde el código, necesitas el [SDK de .NET 11](https://dotnet.microsoft.com/download/dotnet/11.0) y [Git](https://git-scm.com/downloads). Abre una consola y escribe:
 
 ```
 git clone https://github.com/croketworld/AllToBraille.git

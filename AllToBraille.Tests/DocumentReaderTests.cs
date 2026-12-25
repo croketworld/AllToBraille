@@ -54,6 +54,16 @@ public sealed class DocumentReaderTests : TestFolder
         }
     }
 
+    // What is inside is many times larger than the file, as usual in long documents.
+    [Fact]
+    public async Task ACompressedDocumentIsNotTooLarge()
+    {
+        var paragraphs = string.Concat(Enumerable.Range(0, 5000).Select(static number => $"<text:p>Mañana {number * 7919}</text:p>"));
+        var path = Zip("a.odt", ("mimetype", "application/vnd.oasis.opendocument.text"),
+            ("content.xml", $"""<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><office:body><office:text>{paragraphs}</office:text></office:body></office:document-content>"""));
+        Assert.Equal(5000, (await _reader.ReadAsync(path)).Split("Mañana").Length - 1);
+    }
+
     [Fact]
     public async Task PdfGivesItsTextAndAScanExplainsWhatToDo()
     {

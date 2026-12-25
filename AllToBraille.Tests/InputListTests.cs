@@ -1,3 +1,4 @@
+using System.Text;
 using AllToBraille.Core.Documents;
 
 namespace AllToBraille.Tests;
@@ -27,6 +28,19 @@ public sealed class InputListTests : TestFolder
         string[] expected = [At("a.txt"), At("b.txt"), At("no.txt")];
         Assert.Equal(expected, InputList.Expand([Write(name, content)]));
         Assert.Equal(expected, InputList.Read(At(name)));
+    }
+
+    [Fact]
+    public void AListCanHaveAnyOfTheUsualEncodings()
+    {
+        string[] expected = [Write("año.txt")];
+        foreach (var encoding in new[] { new UTF8Encoding(true), Encoding.Unicode, CodePagesEncodingProvider.Instance.GetEncoding(1252)! })
+        {
+            File.WriteAllText(At("list.txt"), "año.txt", encoding);
+            File.WriteAllText(At("x.json"), """["año.txt"]""", encoding);
+            Assert.Equal(expected, InputList.Read(At("list.txt")));
+            Assert.Equal(expected, InputList.Expand([At("x.json")]));
+        }
     }
 
     [Theory]

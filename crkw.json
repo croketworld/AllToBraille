@@ -1,0 +1,112 @@
+{
+  "code": "alltobraille",
+  "name": "AllToBraille",
+  "kind": "Tool",
+  "pricing": "FreeOpenSource",
+  "repository": "croketworld/AllToBraille",
+  "texts": {
+    "es-ES": {
+      "tagline": "Convierte documentos a braille en español y en inglés.",
+      "description": "Crea archivos `.brf`, el formato que usan impresoras y líneas braille, o texto con caracteres braille Unicode. Tiene una ventana para Windows y un programa de consola para Windows y Linux. Una traducción automática puede tener errores: pide a una persona usuaria de braille que revise el resultado antes de imprimirlo o publicarlo."
+    },
+    "en-GB": {
+      "tagline": "Converts documents to Spanish and English Braille.",
+      "description": "It creates `.brf` files, the format that Braille embossers and displays use, or text with Unicode Braille characters. It has a window for Windows and a console program for Windows and Linux. An automatic translation can have mistakes: ask a Braille reader to check the result before embossing or publishing it."
+    }
+  },
+  "console": {
+    "project": "AllToBraille.CLI",
+    "command": "alltobraille",
+    "languageArguments": { "es-ES": ["--lang", "es"], "en-GB": ["--lang", "en"] },
+    "descriptions": {
+      "--version": { "es-ES": "Muestra la versión.", "en-GB": "Shows the version." },
+      "--help": { "es-ES": "Muestra la ayuda.", "en-GB": "Shows the help." }
+    },
+    "withoutExample": {
+      "--support": { "es-ES": "abre el navegador.", "en-GB": "it opens the browser." }
+    },
+    "exitCodes": {
+      "0": { "es-ES": "Todo se ha convertido.", "en-GB": "Everything was converted." },
+      "1": { "es-ES": "Ha fallado algún documento o no había ninguno.", "en-GB": "A document failed, or there were none." },
+      "2": { "es-ES": "Una opción no es correcta.", "en-GB": "An option is not correct." }
+    },
+    "examples": [
+      {
+        "title": { "es-ES": "Convertir un documento", "en-GB": "Convert a document" },
+        "arguments": ["nota.txt"],
+        "files": { "nota.txt": "Hola, mañana es 25.\n¿Vienes tú?" },
+        "show": ["nota.brf"],
+        "languages": { "en-GB": { "arguments": ["--language", "en", "note.txt"], "files": { "note.txt": "Hello, tomorrow is the 25th.\nAre you coming?" }, "show": ["note.brf"] } }
+      },
+      {
+        "title": { "es-ES": "Crear texto braille Unicode de un documento en inglés", "en-GB": "Create Unicode Braille text from a Spanish document" },
+        "arguments": ["--language", "en", "--unicode", "letter.txt"],
+        "files": { "letter.txt": "Dear Ana, see you at 5." },
+        "show": ["letter.unicode.txt"],
+        "languages": { "en-GB": { "arguments": ["--language", "es", "--unicode", "carta.txt"], "files": { "carta.txt": "Querida Ana: nos vemos a las 5." }, "show": ["carta.unicode.txt"] } }
+      },
+      {
+        "title": { "es-ES": "Convertir una carpeta y guardar en otra, sin entrar en las subcarpetas", "en-GB": "Convert a folder and save to another one, without going into subfolders" },
+        "arguments": ["apuntes", "--output", "braille", "--no-recursive"],
+        "files": { "apuntes/uno.txt": "Uno", "apuntes/dos.txt": "Dos", "apuntes/viejos/tres.txt": "Tres" },
+        "show": ["braille/uno.brf", "braille/dos.brf"],
+        "languages": { "en-GB": { "arguments": ["--language", "en", "notes", "--output", "braille", "--no-recursive"], "files": { "notes/one.txt": "One", "notes/two.txt": "Two", "notes/old/three.txt": "Three" }, "show": ["braille/one.brf", "braille/two.brf"] } }
+      },
+      {
+        "title": { "es-ES": "Elegir el tamaño de la página y el grado", "en-GB": "Choose the page size and the grade" },
+        "arguments": ["nota.txt", "--width", "20", "--lines", "10", "--grade", "1"],
+        "files": { "nota.txt": "El tren sale a las 8 de la mañana desde Teruel." },
+        "show": ["nota.brf"],
+        "languages": { "en-GB": { "arguments": ["--language", "en", "note.txt", "--width", "20", "--lines", "10", "--grade", "1"], "files": { "note.txt": "The train leaves Teruel at 8 in the morning." }, "show": ["note.brf"] } }
+      },
+      {
+        "title": { "es-ES": "Convertir los documentos de una lista", "en-GB": "Convert the documents of a list" },
+        "arguments": ["--list", "lista.txt"],
+        "files": { "lista.txt": "uno.txt\ndos.txt", "uno.txt": "Uno", "dos.txt": "Dos" },
+        "languages": { "en-GB": { "arguments": ["--language", "en", "--list", "list.txt"], "files": { "list.txt": "one.txt\ntwo.txt", "one.txt": "One", "two.txt": "Two" } } }
+      },
+      {
+        "title": { "es-ES": "Reemplazar el resultado anterior, sin mensajes y con un registro", "en-GB": "Replace the previous result, without messages and with a log" },
+        "arguments": ["nota.txt", "--overwrite", "--silent", "--log", "registro.txt"],
+        "files": { "nota.txt": "Texto nuevo", "nota.brf": "TEXTO ANTIGUO" },
+        "show": ["nota.brf", "registro.txt"],
+        "languages": { "en-GB": { "arguments": ["--language", "en", "note.txt", "--overwrite", "--silent", "--log", "log.txt"], "files": { "note.txt": "New text", "note.brf": "OLD TEXT" }, "show": ["note.brf", "log.txt"] } }
+      },
+      {
+        "title": { "es-ES": "Convertir un archivo cuyo nombre empieza por un guion", "en-GB": "Convert a file whose name starts with a hyphen" },
+        "arguments": ["--", "-nota.txt"],
+        "files": { "-nota.txt": "Hola" },
+        "languages": { "en-GB": { "arguments": ["--language", "en", "--", "-note.txt"], "files": { "-note.txt": "Hello" } } }
+      },
+      {
+        "title": { "es-ES": "Usar el menú", "en-GB": "Use the menu" },
+        "arguments": ["--menu"],
+        "files": { "nota.txt": "Hola" },
+        "input": "1\nnota.txt\n\n0\n",
+        "languages": { "en-GB": { "arguments": ["--menu", "--language", "en"], "files": { "note.txt": "Hello" }, "input": "1\nnote.txt\n\n0\n" } }
+      },
+      {
+        "title": { "es-ES": "Ver el programa en otro idioma", "en-GB": "See the program in another language" },
+        "arguments": ["--lang", "en", "letter.txt"],
+        "files": { "letter.txt": "Hola" },
+        "languages": { "en-GB": { "arguments": ["--lang", "es", "carta.txt"], "files": { "carta.txt": "Hola" } } }
+      },
+      { "title": { "es-ES": "Ver los formatos que puede leer", "en-GB": "See the formats that it can read" }, "arguments": ["--formats"] },
+      { "title": { "es-ES": "Ver la versión", "en-GB": "See the version" }, "arguments": ["--version"] },
+      { "title": { "es-ES": "Ver la ayuda", "en-GB": "See the help" }, "arguments": ["--help"] },
+      {
+        "title": { "es-ES": "Un documento que no existe", "en-GB": "A document that does not exist" },
+        "arguments": ["perdido.docx"],
+        "exitCode": 1,
+        "languages": { "en-GB": { "arguments": ["lost.docx"] } }
+      },
+      { "title": { "es-ES": "Una opción que no existe", "en-GB": "An option that does not exist" }, "arguments": ["--braille"], "exitCode": 2 }
+    ]
+  },
+  "release": {
+    "script": "scripts/Crear-Portable.ps1",
+    "notes": "docs/release/{version}.md",
+    "files": ["AllToBraille-{version}-win-x64.zip", "AllToBraille-{version}-linux-x64.tar.gz"],
+    "tests": [["dotnet", "test", "AllToBraille.Tests", "-c", "Release"]]
+  }
+}

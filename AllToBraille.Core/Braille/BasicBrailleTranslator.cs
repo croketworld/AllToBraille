@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace AllToBraille.Core.Braille;
@@ -18,6 +19,7 @@ public sealed class BasicBrailleTranslator : IBrailleTranslator
 
         var writer = new BrailleWriter();
         var source = Prepare(text);
+        ReportLooseAccents(source, writer);
         BrailleCode code = options.IsEnglish ? new EnglishBraille(source, writer) : new SpanishBraille(source, writer);
         code.Translate();
         return new BrailleText(writer.Units, writer.InexactCharacters, options);
@@ -41,12 +43,27 @@ public sealed class BasicBrailleTranslator : IBrailleTranslator
         var source = new StringBuilder(text.Length);
         foreach (var rune in text.EnumerateRunes())
         {
-            if (rune.Value is >= 0xFB00 and <= 0xFB06)
-                source.Append(rune.ToString().Normalize(NormalizationForm.FormKC));
-            else
-                source.Append(rune);
+            _ = rune.Value switch
+            {
+                0xFB00 => source.Append("ff"),
+                0xFB01 => source.Append("fi"),
+                0xFB02 => source.Append("fl"),
+                0xFB03 => source.Append("ffi"),
+                0xFB04 => source.Append("ffl"),
+                0xFB05 or 0xFB06 => source.Append("st"),
+                0x212A => source.Append('K'),
+                0x212B => source.Append('Å'),
+                _ => source.Append(rune)
+            };
         }
 
-        return source.ToString().Normalize(NormalizationForm.FormC);
+        return LatinAccents.Join(source.ToString());
+    }
+
+    // An accent that no letter could take is not written, so it must be said. Variation selectors only choose a drawing.
+    private static void ReportLooseAccents(string source, BrailleWriter writer)
+    {
+        foreach (var mark in source.Where(static value => value is not (>= '\uFE00' and <= '\uFE0F') && char.GetUnicodeCategory(value) == UnicodeCategory.NonSpacingMark))
+            writer.ReportInexact("◌" + mark);
     }
 }

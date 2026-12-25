@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using AllToBraille.Core.Braille;
 
 namespace AllToBraille.Tests;
@@ -54,6 +56,16 @@ public sealed class BasicBrailleTranslatorTests
     [InlineData("a: ana@croket.tech", "A3 9ANA\"CROKET'TECH9")]
     [InlineData("https://croket.tech/a", "CROKET'TECH/A")]
     [InlineData("a😀b", "A B")]
+    [InlineData("Ñandú, ÑU", ".]AND)1 ..]U")]
+    [InlineData("siglo I a. C.", "SIGLO .I A.C")]
+    [InlineData("en 476 d.C., Roma", "EN #DGF D.C1 .ROMA")]
+    [InlineData("a las 9 a. m. en casa", "A LAS #I A'M' EN CASA")]
+    [InlineData("opción a. Casa", "OPCI+N A' .CASA")]
+    [InlineData("una pantalla de 7\"", "UNA PANTALLA DE #G\\\\")]
+    [InlineData("dijo \"tengo 7\"", "DIJO 8TENGO #G8")]
+    [InlineData("n.º 3, M.ª", "N'O #C1 .M'A")]
+    [InlineData("—Sí —dijo—.", "--.S/ --DIJO--'")]
+    [InlineData("‘no’", ",8NO,8")]
     public void Spanish(string text, string expected) => Assert.Equal(expected, _translator.TranslateToBrf(text));
 
     [Theory]
@@ -95,6 +107,41 @@ public sealed class BasicBrailleTranslatorTests
     {
         Assert.Equal(_translator.TranslateToUnicode("ñ"), _translator.TranslateToUnicode("n\u0303"));
         Assert.Equal(_translator.TranslateToUnicode("fin"), _translator.TranslateToUnicode("\uFB01n"));
+    }
+
+    // Without the ICU library, string.Normalize does nothing: then only the first part is checked.
+    [Fact]
+    public void TheOwnTableJoinsAccentsLikeUnicode()
+    {
+        Assert.Equal("ÁÉÍÓÚÜÑáéíóúüñçřệǽ", LatinAccents.Join("A\u0301E\u0301I\u0301O\u0301U\u0301U\u0308N\u0303a\u0301e\u0301i\u0301o\u0301u\u0301u\u0308n\u0303c\u0327r\u030Ce\u0323\u0302æ\u0301"));
+        if ("ñ".Normalize(NormalizationForm.FormD).Length == 1)
+            return;
+        var letters = Enumerable.Range(0xC0, 0x190).Concat(Enumerable.Range(0x1E00, 0x100)).Select(static value => ((char)value).ToString());
+        Assert.All(letters, static letter => Assert.Equal(letter.Normalize(), LatinAccents.Join(letter.Normalize(NormalizationForm.FormD))));
+    }
+
+    [Theory]
+    [InlineData("es-ES")]
+    [InlineData("en-US")]
+    [InlineData("tr-TR")]
+    [InlineData("ar-SA")]
+    [InlineData("")]
+    public void TheCultureOfTheSystemChangesNothing(string culture)
+    {
+        // Without the ICU library only the invariant culture exists.
+        var wanted = CultureInfo.GetCultures(CultureTypes.AllCultures).FirstOrDefault(item => item.Name == culture) ?? CultureInfo.InvariantCulture;
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = wanted;
+        var brf = _translator.TranslateToBrf("Il istanbul, 1.234,56 €, Ñandu. https://i.info/i");
+        CultureInfo.CurrentCulture = previous;
+        Assert.Equal(".IL ISTANBUL1 #A'BCD1EF _E1 .]ANDU' 9I'INFO/I9", brf);
+    }
+
+    [Fact]
+    public void ALooseAccentIsNotLostInSilence()
+    {
+        Assert.Equal(["◌\u0304"], _translator.Translate("x\u0304").InexactCharacters);
+        Assert.Empty(_translator.Translate("n\u0303 a\uFE0F").InexactCharacters);
     }
 
     [Fact]

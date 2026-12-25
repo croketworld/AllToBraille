@@ -64,7 +64,12 @@ No lee DOC, XLS ni PPT antiguos, documentos de Google ni PDF escaneados sin text
 
 ### Instalación
 
-Todavía no hay descargas: se compila desde el código. Necesitas el [SDK de .NET 11](https://dotnet.microsoft.com/download) y Git.
+Descarga la versión para tu sistema desde [Releases](https://github.com/croketworld/AllToBraille/releases). No necesita instalación ni tener .NET.
+
+- **Windows x64:** descomprime el `.zip` y abre `AllToBraille.WinForms.exe`, la ventana, o usa `AllToBraille.exe` en la consola. No está firmado, así que Windows puede mostrar un aviso la primera vez.
+- **Linux x64:** `tar -xzf AllToBraille-0.0.1-linux-x64.tar.gz` y ejecuta `./AllToBraille` en la carpeta que se crea.
+
+También puedes compilarlo desde el código, con el [SDK de .NET 11](https://dotnet.microsoft.com/download) y Git.
 
 ```bash
 git clone https://github.com/croketworld/AllToBraille.git
@@ -74,7 +79,7 @@ cd ..
 dotnet tool install --global CroketWorld.AllToBraille --add-source AllToBraille/artifacts
 ```
 
-Con eso ya funciona `alltobraille` en la terminal. Para abrir la ventana, en Windows:
+Con eso funciona `alltobraille` en la terminal, desde cualquier carpeta. Para abrir la ventana, en Windows:
 
 ```bash
 dotnet run --project AllToBraille/AllToBraille.WinForms --configuration Release
@@ -137,6 +142,14 @@ dotnet test AllToBraille.Tests --configuration Release
 
 `AllToBraille.WinForms.Tests` prueba la ventana: solo funciona en Windows y la abre mientras dura.
 
+El lote completo convierte muestras de todos los formatos, con distintas codificaciones y culturas, en Windows y en Linux con WSL 2. Compara el resultado con braille escrito a mano según la norma y entre los dos sistemas. Necesita PowerShell 7 y no instala nada:
+
+```bash
+pwsh scripts/Probar-Lote.ps1 -Distribucion Ubuntu
+```
+
+Con `-SinLinux` solo prueba Windows. Termina con 0 si todo va bien, con 1 si hay fallos y con 2 si no se ha podido probar todo. `scripts/Crear-Portable.ps1` prepara las versiones portables para Windows y Linux.
+
 | Carpeta | Contenido |
 | --- | --- |
 | `AllToBraille.Core` | Lectura de documentos y traducción a braille |
@@ -144,6 +157,7 @@ dotnet test AllToBraille.Tests --configuration Release
 | `AllToBraille.WinForms` | Ventana para Windows |
 | `AllToBraille.Tests`, `AllToBraille.WinForms.Tests` | Pruebas |
 | `packages` | Paquetes de MarkupToPlain que necesita el proyecto |
+| `scripts` | Lote de pruebas, con sus muestras, y versiones portables |
 
 <a id="es-limites"></a>
 
@@ -152,6 +166,9 @@ dotnet test AllToBraille.Tests --configuration Release
 - Solo hay braille sin contracciones (grado 1).
 - No hay signos propios de matemáticas avanzadas ni de música.
 - No numera las páginas.
+- La negrita, la cursiva y los enlaces se escriben como texto normal, sin sus signos.
+- Los grupos de millares separados con un espacio normal, como `10 200 300`, se leen como números distintos. Con punto o con espacio de no separación se unen.
+- En Linux usa la biblioteca ICU. Si no está, funciona igual con `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`.
 
 El español sigue el documento técnico B 2 de la Comisión Braille Española; el inglés, el Unified English Braille.
 
@@ -223,7 +240,12 @@ It does not read old DOC, XLS or PPT files, Google documents or scanned PDFs wit
 
 ### Installation
 
-There are no downloads yet: you build it from the code. You need the [.NET 11 SDK](https://dotnet.microsoft.com/download) and Git.
+Download the version for your system from [Releases](https://github.com/croketworld/AllToBraille/releases). It needs no installation and no .NET.
+
+- **Windows x64:** extract the `.zip` and open `AllToBraille.WinForms.exe`, the window, or use `AllToBraille.exe` in the console. It is not signed, so Windows may show a warning the first time.
+- **Linux x64:** `tar -xzf AllToBraille-0.0.1-linux-x64.tar.gz` and run `./AllToBraille` in the new folder.
+
+You can also build it from the code, with the [.NET 11 SDK](https://dotnet.microsoft.com/download) and Git.
 
 ```bash
 git clone https://github.com/croketworld/AllToBraille.git
@@ -296,6 +318,14 @@ dotnet test AllToBraille.Tests --configuration Release
 
 `AllToBraille.WinForms.Tests` tests the window: it only works on Windows and opens it while it runs.
 
+The full batch converts samples of every format, with several encodings and cultures, on Windows and on Linux with WSL 2. It compares the result with Braille written by hand after the standard, and between both systems. It needs PowerShell 7 and installs nothing:
+
+```bash
+pwsh scripts/Probar-Lote.ps1 -Distribucion Ubuntu
+```
+
+With `-SinLinux` it only tests Windows. It ends with 0 if all goes well, 1 if something fails and 2 if not everything could be tested. `scripts/Crear-Portable.ps1` prepares the portable versions for Windows and Linux.
+
 | Folder | Contents |
 | --- | --- |
 | `AllToBraille.Core` | Document reading and Braille translation |
@@ -303,6 +333,7 @@ dotnet test AllToBraille.Tests --configuration Release
 | `AllToBraille.WinForms` | Window for Windows |
 | `AllToBraille.Tests`, `AllToBraille.WinForms.Tests` | Tests |
 | `packages` | MarkupToPlain packages that the project needs |
+| `scripts` | Test batch, with its samples, and portable versions |
 
 <a id="en-limits"></a>
 
@@ -311,6 +342,8 @@ dotnet test AllToBraille.Tests --configuration Release
 - There is only uncontracted Braille (grade 1).
 - There are no signs for advanced mathematics or music.
 - It does not number the pages.
+- Bold, italics and links are written as normal text, without their signs.
+- On Linux it uses the ICU library. Without it, it works the same with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`.
 
 Spanish follows technical document B 2 of the Comisión Braille Española; English follows Unified English Braille.
 

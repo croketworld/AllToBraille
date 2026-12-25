@@ -3,5 +3,6 @@
   <ItemGroup>
     <PackageReference Include="MarkupToPlain.Core" Version="0.0.1" />
     <PackageReference Include="MarkupToPlain.Formats" Version="0.0.1" />
+    <InternalsVisibleTo Include="AllToBraille.Tests" />
   </ItemGroup>
 </Project>
