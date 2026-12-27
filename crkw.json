@@ -4,6 +4,8 @@
   "kind": "Tool",
   "pricing": "FreeOpenSource",
   "repository": "croketworld/AllToBraille",
+  "logo": "docs/images/logo.png",
+  "guide": { "es-ES": "docs/manual/es.md", "en-GB": "docs/manual/en.md" },
   "texts": {
     "es-ES": {
       "tagline": "Convierte documentos a braille en español y en inglés.",
