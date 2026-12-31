@@ -172,7 +172,9 @@ internal sealed class ConsoleApp(TextReader input, TextWriter output, TextWriter
 
         if (!silent)
             Tell(output, $"{result.Input} → {result.Output}", log);
-        // A lost character is as important as an error.
+        // What is lost is as important as an error.
+        if (result.PagesWithoutText > 0)
+            Tell(error, Local.T("  Aviso: páginas que son solo imagen (escaneadas) y no están en el resultado: ", "  Warning: pages that are only an image (scanned) and are not in the result: ") + result.PagesWithoutText.ToString(CultureInfo.InvariantCulture), log);
         if (result.InexactCharacters.Count > 0)
             Tell(error, Local.T("  Aviso: sin signo propio en braille: ", "  Warning: without a Braille sign of their own: ") + string.Join(' ', result.InexactCharacters), log);
     }

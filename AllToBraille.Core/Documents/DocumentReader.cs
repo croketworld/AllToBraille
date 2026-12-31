@@ -12,6 +12,9 @@ public sealed class DocumentReader
     // It also counts what is inside a compressed document, which is much larger than its file.
     private const long SmallestLimit = 256L * 1024 * 1024;
 
+    // The name that MarkupToPlain gives to this loss.
+    private const string PagesWithoutTextFeature = "ScannedOrNonSelectablePdf";
+
     private static readonly FormatIdentifier PlainText = new("txt");
     private static readonly FormatRegistry Registry = FormatCatalog.CreateDefaultRegistry();
     private static readonly Encoding Strict = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
@@ -40,7 +43,15 @@ public sealed class DocumentReader
     /// <param name="cancellationToken">Cancels the reading.</param>
     /// <returns>The text, never empty.</returns>
     /// <exception cref="InvalidDataException">The document is damaged, is not text or has no text.</exception>
-    public async Task<string> ReadAsync(string path, CancellationToken cancellationToken = default)
+    public async Task<string> ReadAsync(string path, CancellationToken cancellationToken = default) =>
+        (await ReadDocumentAsync(path, cancellationToken).ConfigureAwait(false)).Text;
+
+    /// <summary>Reads the text of a document and tells how many of its pages are only an image.</summary>
+    /// <param name="path">The path of the document.</param>
+    /// <param name="cancellationToken">Cancels the reading.</param>
+    /// <returns>The text and the pages that are only an image.</returns>
+    /// <exception cref="InvalidDataException">The document is damaged, is not text or has no text.</exception>
+    public async Task<DocumentText> ReadDocumentAsync(string path, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(path);
         if (IsBraille(path))
@@ -48,20 +59,20 @@ public sealed class DocumentReader
 
         var bytes = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
         var extension = Path.GetExtension(path);
-        var text = Registry.FindByExtension(extension).Any(static format => Registry.GetReader(format.Id) is not null)
+        var (text, pagesWithoutText) = Registry.FindByExtension(extension).Any(static format => Registry.GetReader(format.Id) is not null)
             ? await ConvertAsync(path, bytes, cancellationToken).ConfigureAwait(false)
-            : ReadPlainText(bytes);
+            : (ReadPlainText(bytes), 0);
         return string.IsNullOrWhiteSpace(text)
             ? throw new InvalidDataException(extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)
                 ? Local.T("No tiene texto que se pueda seleccionar. Si es un documento escaneado, pásalo antes por un programa de reconocimiento de texto (OCR).", "It has no text that can be selected. If it is a scanned document, use a text recognition (OCR) program first.")
                 : Local.T("No tiene texto.", "It has no text."))
-            : text;
+            : new DocumentText(text, pagesWithoutText);
     }
 
     private static bool IsBraille(string path) =>
         path.EndsWith(".brf", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".unicode.txt", StringComparison.OrdinalIgnoreCase);
 
-    private async Task<string?> ConvertAsync(string path, byte[] bytes, CancellationToken cancellationToken)
+    private async Task<(string? Text, int PagesWithoutText)> ConvertAsync(string path, byte[] bytes, CancellationToken cancellationToken)
     {
         using var stream = new MemoryStream(bytes, writable: false);
         using var input = new FormatInput(stream, Path.GetFileName(path));
@@ -70,7 +81,7 @@ public sealed class DocumentReader
         var result = await _engine.ConvertAsync(input, PlainText, options, cancellationToken: cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if (result.Succeeded)
-            return result.Content;
+            return (result.Content, result.LossReport.Items.Where(static item => item.Feature == PagesWithoutTextFeature).Sum(static item => item.Occurrences));
         var reason = result.Diagnostics.Where(static item => item.Severity >= DiagnosticSeverity.Error).Select(static item => item.Message).FirstOrDefault();
         throw new InvalidDataException(string.Concat(Local.T("No se puede leer; puede estar dañado.", "It cannot be read; it may be damaged."), reason is null ? null : " " + reason));
     }

@@ -47,10 +47,10 @@ public sealed class BrailleConverter(IBrailleTranslator? translator = null)
         {
             if (!File.Exists(input))
                 return Failure(input, Local.T("No existe.", "It does not exist."));
-            var text = await _reader.ReadAsync(input, cancellationToken).ConfigureAwait(false);
-            var translation = _translator.Translate(text, braille);
+            var document = await _reader.ReadDocumentAsync(input, cancellationToken).ConfigureAwait(false);
+            var translation = _translator.Translate(document.Text, braille);
             var output = await SaveAsync(input, translation, options, written, cancellationToken).ConfigureAwait(false);
-            return new BrailleConversionResult(input, output, null, translation.InexactCharacters);
+            return new BrailleConversionResult(input, output, null, translation.InexactCharacters, document.PagesWithoutText);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
