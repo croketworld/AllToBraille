@@ -350,6 +350,8 @@ internal sealed class MainForm : Form
         _progress.Value = Math.Min(update.Total, _progress.Value + 1);
         var result = update.Result;
         AddToLog(result.Succeeded ? $"{result.Input} → {result.Output}" : $"Error: {result.Input}: {result.Error}");
+        if (result.PagesWithoutText > 0)
+            AddToLog(Translate("  Aviso: páginas que son solo imagen (escaneadas) y no están en el resultado: ", "  Warning: pages that are only an image (scanned) and are not in the result: ") + result.PagesWithoutText.ToString(System.Globalization.CultureInfo.InvariantCulture));
         if (result.InexactCharacters.Count > 0)
             AddToLog(Translate("  Aviso: sin signo propio en braille: ", "  Warning: without a Braille sign of their own: ") + string.Join(' ', result.InexactCharacters));
     }
