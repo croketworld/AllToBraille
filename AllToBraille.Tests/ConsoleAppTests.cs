@@ -16,6 +16,17 @@ public sealed class ConsoleAppTests : TestFolder
     }
 
     [Fact]
+    public async Task ThePagesWithoutTextAreTold()
+    {
+        var (code, _, error) = await RunAsync("", Pdf("a.pdf", 2, "Hola"));
+        Assert.Equal(0, code);
+        Assert.Contains("y no están en el resultado: 2", error, StringComparison.Ordinal);
+
+        (_, _, error) = await RunAsync("", Pdf("b.pdf", "Hola"));
+        Assert.Empty(error);
+    }
+
+    [Fact]
     public void EveryOptionReachesTheConversion()
     {
         var line = CommandLine.Parse(["a.txt", "--output=salida", "-l", "en", "--unicode", "--width", "30", "--lines", "0", "--grade", "1", "--overwrite", "--no-recursive", "--list", "l.json", "--silent", "--log", "r.txt", "--", "-raro.txt"]);

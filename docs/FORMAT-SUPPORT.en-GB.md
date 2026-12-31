@@ -22,5 +22,5 @@ Texts can be in UTF-8, with or without a mark, in UTF-16 with a mark or in Windo
 ## Not readable
 
 - DOC, XLS and PPT, the old Office formats. Save them as DOCX, XLSX or PPTX.
-- Scanned PDFs, without text that can be selected. Run text recognition (OCR) first.
+- Scanned PDFs, without text that can be selected. Run text recognition (OCR) first. If only some pages are scanned, the program converts the others and tells you how many are missing.
 - Google documents. Download them as DOCX or ODT.

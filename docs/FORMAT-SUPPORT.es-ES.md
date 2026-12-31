@@ -22,5 +22,5 @@ Los textos pueden estar en UTF-8, con marca o sin ella, en UTF-16 con marca o en
 ## No se pueden leer
 
 - DOC, XLS y PPT, los formatos antiguos de Office. Guárdalos como DOCX, XLSX o PPTX.
-- PDF escaneados, sin texto que se pueda seleccionar. Pasa antes un reconocimiento de texto (OCR).
+- PDF escaneados, sin texto que se pueda seleccionar. Pasa antes un reconocimiento de texto (OCR). Si solo están escaneadas algunas páginas, el programa convierte las demás y avisa de cuántas faltan.
 - Documentos de Google. Descárgalos como DOCX u ODT.
